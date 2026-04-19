@@ -1,0 +1,742 @@
+<Window x:Class="Clipcat.Views.ImagePreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource CustomWindowStyle}"
+        Title="Clipcat - Image Preview"
+        Height="640"
+        Width="920"
+        MinHeight="560"
+        MinWidth="780"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBodyBrush}"
+        Foreground="{DynamicResource TextBrush}"
+        FontFamily="Bahnschrift">
+    <Window.Resources>
+
+        <Geometry x:Key="IconZoomOut">M19,13H5V11H19V13Z</Geometry>
+        <Geometry x:Key="IconZoomIn">M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z</Geometry>
+        <Geometry x:Key="IconFit">M7,14H5V19H10V17H7V14M5,10H7V7H10V5H5V10M14,19H19V14H17V17H14V19M17,10H19V5H14V7H17V10Z</Geometry>
+        <Geometry x:Key="IconRotateLeft">M12,6V9L8,5L12,1V4C16.42,4 20,7.58 20,12C20,13.57 19.54,15.03 18.76,16.26L17.3,14.8C17.74,13.97 18,13.01 18,12C18,8.69 15.31,6 12,6M6.7,9.2C6.26,10.03 6,10.99 6,12C6,15.31 8.69,18 12,18V15L16,19L12,23V20C7.58,20 4,16.42 4,12C4,10.43 4.46,8.97 5.24,7.74L6.7,9.2Z</Geometry>
+        <Geometry x:Key="IconFlipHorizontal">M21,7L17,11H20V13H17L21,17V14H23V10H21V7M3,7V10H1V14H3V17L7,13H4V11H7L3,7M8,5H16V19H8V5Z</Geometry>
+        <Geometry x:Key="IconFlipVertical">M7,3L11,7V4H13V7L17,3H14V1H10V3H7M7,21H10V23H14V21H17L13,17V20H11V17L7,21M5,8H19V16H5V8Z</Geometry>
+        <Geometry x:Key="IconCrop">M7,5V17C7,18.11 7.89,19 9,19H19V17H9V5H7M11,5H17C18.11,5 19,5.89 19,7V13H17V7H11V5Z</Geometry>
+        <Geometry x:Key="IconConfirmCrop">M9,16.17L4.83,12L3.41,13.41L9,19L21,7L19.59,5.59L9,16.17Z</Geometry>
+        <Geometry x:Key="IconClearCrop">M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z</Geometry>
+        <Geometry x:Key="IconPen">M3,17.25V21H6.75L17.81,9.94L14.06,6.19L3,17.25M20.71,7.04C21.1,6.65 21.1,6.02 20.71,5.63L18.37,3.29C17.98,2.9 17.35,2.9 16.96,3.29L15.13,5.12L18.88,8.87L20.71,7.04Z</Geometry>
+        <Geometry x:Key="IconRectangle">M3,5H21V19H3V5M5,7V17H19V7H5Z</Geometry>
+        <Geometry x:Key="IconArrow">M4,11H14V7L20,12L14,17V13H4V11Z</Geometry>
+        <Geometry x:Key="IconSelect">M3,2L3,21L8.1,16.9L11.4,23L14.1,21.7L10.9,15.6L17.8,15.5L3,2Z</Geometry>
+        <Geometry x:Key="IconText">M5,4V7H10V20H14V7H19V4H5Z</Geometry>
+        <Geometry x:Key="IconEraser">M16.24,3.56L20.44,7.76C21.22,8.54 21.22,9.81 20.44,10.59L13.59,17.44C12.81,18.22 11.54,18.22 10.76,17.44L3.56,10.24C2.78,9.46 2.78,8.19 3.56,7.41L7.41,3.56C8.19,2.78 9.46,2.78 10.24,3.56L14.59,7.91L16.24,6.26L11.89,1.91C10.33,0.35 7.82,0.35 6.26,1.91L1.91,6.26C0.35,7.82 0.35,10.33 1.91,11.89L9.11,19.09C10.67,20.65 13.18,20.65 14.74,19.09L21.59,12.24C23.15,10.68 23.15,8.17 21.59,6.61L17.39,2.41L16.24,3.56Z</Geometry>
+        <Geometry x:Key="IconUndo">M12,4C16.42,4 20,7.58 20,12C20,16.42 16.42,20 12,20V16C14.21,16 16,14.21 16,12C16,9.79 14.21,8 12,8H6.83L9.59,10.76L7.17,13.17L0.29,6.29L7.17,-0.59L9.59,1.83L6.83,4.59H12V4Z</Geometry>
+        <Geometry x:Key="IconRedo">M12,4C7.58,4 4,7.58 4,12C4,16.42 7.58,20 12,20V16C9.79,16 8,14.21 8,12C8,9.79 9.79,8 12,8H17.17L14.41,10.76L16.83,13.17L23.71,6.29L16.83,-0.59L14.41,1.83L17.17,4.59H12V4Z</Geometry>
+        <Geometry x:Key="IconTrash">M9,3V4H4V6H5V19C5,20.1 5.9,21 7,21H17C18.1,21 19,20.1 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z</Geometry>
+
+        <Style x:Key="ToolbarIconButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource PrimaryButtonBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryButtonBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1.3"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource PanelBrush}"/>
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RailIconButtonStyle" TargetType="Button" BasedOn="{StaticResource ToolbarIconButtonStyle}">
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="Width" Value="42"/>
+            <Setter Property="Height" Value="42"/>
+        </Style>
+
+        <Style x:Key="RailToolButtonStyle" TargetType="Button" BasedOn="{StaticResource RailIconButtonStyle}">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource PrimaryButtonBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryButtonBorderBrush}"/>
+            <Setter Property="Tag" Value="inactive"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="12">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="Tag" Value="inactive"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource PanelBrush}"/>
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{DynamicResource TextBrush}"/>
+                            </MultiTrigger>
+                            <Trigger Property="Tag" Value="active">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource CheckBoxCheckMarkBrush}"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="Tag" Value="active"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.9"/>
+                            </MultiTrigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="StrokeOptionRadioStyle" TargetType="RadioButton">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource PrimaryButtonBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryButtonBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1.2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Root"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Root" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Root" Property="BorderThickness" Value="2"/>
+                                <Setter TargetName="Root" Property="Background" Value="{DynamicResource PanelBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ToolSegmentStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PanelStrokeBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+        </Style>
+
+        <Style x:Key="PrimaryActionButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="18,0"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource PrimaryButtonBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryButtonBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1.4"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="19">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Opacity" Value="0.9"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Border" Property="Opacity" Value="0.72"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryActionButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryActionButtonStyle}">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PanelStrokeBrush}"/>
+        </Style>
+
+        <Style x:Key="RailMiniButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryActionButtonStyle}">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style x:Key="AccentActionButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryActionButtonStyle}">
+            <Setter Property="Foreground" Value="{DynamicResource CheckBoxCheckMarkBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+        </Style>
+
+        <Style x:Key="ToolComboBoxItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="ItemBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Margin="2,2">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource PrimaryButtonBackgroundBrush}"/>
+                                <Setter TargetName="ItemBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="ItemBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="ItemBorder" Property="BorderThickness" Value="1.2"/>
+                                <Setter Property="Foreground" Value="{DynamicResource CheckBoxCheckMarkBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ToolComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource TextBoxBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TextBoxBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1.2"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource ToolComboBoxItemStyle}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="RootBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="30"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <ContentPresenter x:Name="ContentSite"
+                                                      Margin="10,0,0,0"
+                                                      VerticalAlignment="Center"
+                                                      HorizontalAlignment="Left"
+                                                      Content="{TemplateBinding SelectionBoxItem}"
+                                                      ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                      ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                                      IsHitTestVisible="False"/>
+
+                                    <TextBox x:Name="SearchTextBox"
+                                             Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             Margin="10,0,0,0"
+                                             VerticalAlignment="Center"
+                                             Background="Transparent"
+                                             Foreground="{TemplateBinding Foreground}"
+                                             BorderThickness="0"
+                                             Visibility="Hidden"/>
+
+                                                                        <ToggleButton Grid.Column="1"
+                                                                                      x:Name="DropDownToggle"
+                                                                                                    Focusable="False"
+                                                                                                    Background="Transparent"
+                                                                                      BorderBrush="Transparent"
+                                                                                      BorderThickness="0"
+                                                                                                    Cursor="Hand"
+                                                                                                    ClickMode="Press"
+                                                                                                    IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                                                            <ToggleButton.Template>
+                                                                                <ControlTemplate TargetType="ToggleButton">
+                                                                                    <Border x:Name="ToggleBorder"
+                                                                                            Background="Transparent"
+                                                                                            CornerRadius="0,10,10,0">
+                                                                                        <Path Data="M 0 0 L 4 4 L 8 0"
+                                                                                              Stroke="{DynamicResource MutedTextBrush}"
+                                                                                              StrokeThickness="1.7"
+                                                                                              StrokeStartLineCap="Round"
+                                                                                              StrokeEndLineCap="Round"
+                                                                                              StrokeLineJoin="Round"
+                                                                                              Width="10"
+                                                                                              Height="5"
+                                                                                              HorizontalAlignment="Center"
+                                                                                              VerticalAlignment="Center"/>
+                                                                                    </Border>
+                                                                                    <ControlTemplate.Triggers>
+                                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                                            <Setter TargetName="ToggleBorder" Property="Background" Value="{DynamicResource PrimaryButtonBackgroundBrush}"/>
+                                                                                        </Trigger>
+                                                                                        <Trigger Property="IsChecked" Value="True">
+                                                                                            <Setter TargetName="ToggleBorder" Property="Background" Value="{DynamicResource PanelBrush}"/>
+                                                                                        </Trigger>
+                                                                                    </ControlTemplate.Triggers>
+                                                                                </ControlTemplate>
+                                                                            </ToggleButton.Template>
+                                                                        </ToggleButton>
+                                </Grid>
+                            </Border>
+
+                                                        <Popup x:Name="PART_Popup"
+                                   Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Fade">
+                                <Border Background="{DynamicResource WindowPanelBrush}"
+                                        BorderBrush="{DynamicResource PanelStrokeBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        Padding="4"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxHeight="280">
+                                    <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEditable" Value="True">
+                                <Setter TargetName="ContentSite" Property="Visibility" Value="Hidden"/>
+                                <Setter TargetName="SearchTextBox" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="RootBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="RootBorder" Property="BorderThickness" Value="1.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Column="0"
+                Grid.Row="0"
+                Grid.RowSpan="3"
+                Margin="0,0,12,0"
+                Padding="8"
+                CornerRadius="14"
+                Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource PanelStrokeBrush}"
+                BorderThickness="1">
+            <Grid Width="86">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Vertical" Width="70">
+                        <Border Margin="0,0,0,10" BorderBrush="{DynamicResource PanelStrokeBrush}" BorderThickness="0,1,0,0"/>
+
+                        <Button x:Name="CropModeButton" Style="{StaticResource RailToolButtonStyle}" ToolTip="Toggle crop mode" Click="CropModeButton_OnClick">
+                            <Path Data="{StaticResource IconCrop}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="18" Height="18"/>
+                        </Button>
+
+                        <StackPanel x:Name="CropControlsPanel" Visibility="Collapsed" Margin="0,0,0,8">
+                            <Button x:Name="ConfirmCropButton" Style="{StaticResource RailIconButtonStyle}" ToolTip="Confirm crop" Click="ConfirmCropButton_OnClick">
+                                <Path Data="{StaticResource IconConfirmCrop}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="18" Height="18"/>
+                            </Button>
+                            <Button x:Name="CancelCropButton" Style="{StaticResource RailIconButtonStyle}" ToolTip="Cancel crop" Margin="0" Click="CancelCropButton_OnClick">
+                                <Path Data="{StaticResource IconClearCrop}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="18" Height="18"/>
+                            </Button>
+                        </StackPanel>
+
+                        <Border Margin="0,2,0,10" BorderBrush="{DynamicResource PanelStrokeBrush}" BorderThickness="0,1,0,0"/>
+
+                        <Button x:Name="SelectToolButton" Style="{StaticResource RailToolButtonStyle}" ToolTip="Select (S)" Click="SelectToolButton_OnClick">
+                            <Path Data="{StaticResource IconSelect}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="17" Height="17"/>
+                        </Button>
+                        <Button x:Name="PenToolButton" Style="{StaticResource RailToolButtonStyle}" ToolTip="Pen (P)" Click="PenToolButton_OnClick">
+                            <Path Data="{StaticResource IconPen}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="17" Height="17"/>
+                        </Button>
+                        <Button x:Name="RectangleToolButton" Style="{StaticResource RailToolButtonStyle}" ToolTip="Rectangle (R)" Click="RectangleToolButton_OnClick">
+                            <Path Data="{StaticResource IconRectangle}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="17" Height="17"/>
+                        </Button>
+                        <Button x:Name="ArrowToolButton" Style="{StaticResource RailToolButtonStyle}" ToolTip="Arrow (A)" Click="ArrowToolButton_OnClick">
+                            <Path Data="{StaticResource IconArrow}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="18" Height="18"/>
+                        </Button>
+
+                        <Button x:Name="TextToolButton" Style="{StaticResource RailToolButtonStyle}" ToolTip="Text (T)" Click="TextToolButton_OnClick">
+                            <Path Data="{StaticResource IconText}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="17" Height="17"/>
+                        </Button>
+                        <Button x:Name="EraserToolButton" Style="{StaticResource RailToolButtonStyle}" ToolTip="Eraser (E)" Click="EraserToolButton_OnClick">
+                            <Path Data="{StaticResource IconEraser}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="18" Height="18"/>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <StackPanel Grid.Row="1" Margin="0,10,0,0">
+                    <Button x:Name="UndoButton" Style="{StaticResource RailIconButtonStyle}" ToolTip="Undo (Ctrl+Z)" Click="UndoButton_OnClick" Margin="0,0,0,6" IsEnabled="False">
+                        <Path Data="{StaticResource IconUndo}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="18" Height="18"/>
+                    </Button>
+                    <Button x:Name="RedoButton" Style="{StaticResource RailIconButtonStyle}" ToolTip="Redo (Ctrl+Y)" Click="RedoButton_OnClick" Margin="0,0,0,6" IsEnabled="False">
+                        <Path Data="{StaticResource IconRedo}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="18" Height="18"/>
+                    </Button>
+                    <Button x:Name="ClearAnnotationsButton" Style="{StaticResource RailIconButtonStyle}" ToolTip="Clear annotations" Click="ClearAnnotationsButton_OnClick" Margin="0">
+                        <Path Data="{StaticResource IconTrash}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Stretch="Uniform" Width="18" Height="18"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="0" Grid.Column="1" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <WrapPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                <Border Style="{StaticResource ToolSegmentStyle}">
+                    <WrapPanel>
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}" ToolTip="Zoom out" Click="ZoomOutButton_OnClick">
+                            <Path Data="{StaticResource IconZoomOut}" Fill="{DynamicResource TextBrush}" Stretch="Uniform" Width="18" Height="18"/>
+                        </Button>
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}" ToolTip="Zoom in" Click="ZoomInButton_OnClick">
+                            <Path Data="{StaticResource IconZoomIn}" Fill="{DynamicResource TextBrush}" Stretch="Uniform" Width="18" Height="18"/>
+                        </Button>
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}" ToolTip="Fit or reset view" Margin="0" Click="FitButton_OnClick">
+                            <Path Data="{StaticResource IconFit}" Fill="{DynamicResource TextBrush}" Stretch="Uniform" Width="18" Height="18"/>
+                        </Button>
+                    </WrapPanel>
+                </Border>
+
+                <Border Style="{StaticResource ToolSegmentStyle}" Margin="0">
+                    <WrapPanel>
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}" ToolTip="Rotate left" Click="RotateLeftButton_OnClick">
+                            <Path Data="{StaticResource IconRotateLeft}" Fill="{DynamicResource TextBrush}" Stretch="Uniform" Width="18" Height="18"/>
+                        </Button>
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}" ToolTip="Rotate right" Click="RotateRightButton_OnClick">
+                            <Path Data="{StaticResource IconRotateLeft}" Fill="{DynamicResource TextBrush}" Stretch="Uniform" Width="18" Height="18" RenderTransformOrigin="0.5,0.5">
+                                <Path.RenderTransform>
+                                    <ScaleTransform ScaleX="-1" ScaleY="1"/>
+                                </Path.RenderTransform>
+                            </Path>
+                        </Button>
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}" ToolTip="Flip horizontal" Click="FlipHorizontalButton_OnClick">
+                            <Path Data="{StaticResource IconFlipHorizontal}" Fill="{DynamicResource TextBrush}" Stretch="Uniform" Width="18" Height="18"/>
+                        </Button>
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}" ToolTip="Flip vertical" Margin="0" Click="FlipVerticalButton_OnClick">
+                            <Path Data="{StaticResource IconFlipVertical}" Fill="{DynamicResource TextBrush}" Stretch="Uniform" Width="18" Height="18"/>
+                        </Button>
+                    </WrapPanel>
+                </Border>
+            </WrapPanel>
+
+            <Border Grid.Column="1"
+                    Background="{DynamicResource PanelBrush}"
+                    BorderBrush="{DynamicResource PanelStrokeBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="12,8"
+                    VerticalAlignment="Center">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" CanContentScroll="False">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="ZOOM" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="ZoomInfoText" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        <TextBlock Text="  |  " Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="RESOLUTION" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="ImageResolutionText" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        <TextBlock Text="  |  " Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="EXT" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="ImageExtensionText" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        <TextBlock Text="  |  " Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center"/>
+                        <TextBlock Text="SIZE" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="ImageSizeText" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="1"
+            Grid.Column="1"
+                Background="{DynamicResource PanelBrush}"
+                BorderThickness="1"
+                BorderBrush="{DynamicResource PanelStrokeBrush}"
+                CornerRadius="14"
+                Padding="10">
+            <ScrollViewer x:Name="PreviewScrollViewer"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto"
+                          CanContentScroll="False"
+                          SizeChanged="PreviewScrollViewer_OnSizeChanged"
+                          ScrollChanged="PreviewScrollViewer_OnScrollChanged"
+                          LostMouseCapture="PreviewScrollViewer_OnLostMouseCapture"
+                          PreviewMouseLeftButtonDown="PreviewScrollViewer_OnPreviewMouseLeftButtonDown"
+                          PreviewMouseLeftButtonUp="PreviewScrollViewer_OnPreviewMouseLeftButtonUp"
+                          PreviewMouseRightButtonDown="PreviewScrollViewer_OnPreviewMouseRightButtonDown"
+                          PreviewMouseRightButtonUp="PreviewScrollViewer_OnPreviewMouseRightButtonUp"
+                          PreviewMouseMove="PreviewScrollViewer_OnPreviewMouseMove"
+                          PreviewMouseWheel="PreviewScrollViewer_OnPreviewMouseWheel">
+                <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Image x:Name="PreviewImage" Stretch="Uniform" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                    <Canvas x:Name="CropOverlayCanvas" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="True"/>
+                </Grid>
+            </ScrollViewer>
+        </Border>
+
+        <Border Grid.Row="1"
+                Grid.Column="1"
+                x:Name="StrokeOptionsPanel"
+                Visibility="Collapsed"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+            Margin="0,18,40,0"
+                Padding="12,10"
+                CornerRadius="12"
+                Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource PanelStrokeBrush}"
+                BorderThickness="1"
+                Panel.ZIndex="5">
+            <StackPanel Width="196">
+                <TextBlock Text="COLOR &amp; SIZE"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextBrush}"
+                           Margin="0,0,0,8"/>
+                <TextBlock Text="COLOR" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,3"/>
+                <WrapPanel Margin="0,0,0,8">
+                    <RadioButton x:Name="ColorWhiteButton" GroupName="StrokeColor" Tag="White" Style="{StaticResource StrokeOptionRadioStyle}" Checked="StrokeColorOption_Checked">
+                        <Ellipse Width="14" Height="14" Fill="White" Stroke="#99000000" StrokeThickness="1"/>
+                    </RadioButton>
+                    <RadioButton x:Name="ColorAquaButton" GroupName="StrokeColor" Tag="Aqua" Style="{StaticResource StrokeOptionRadioStyle}" Checked="StrokeColorOption_Checked">
+                        <Ellipse Width="14" Height="14" Fill="Aqua" Stroke="#99000000" StrokeThickness="1"/>
+                    </RadioButton>
+                    <RadioButton x:Name="ColorYellowButton" GroupName="StrokeColor" Tag="Yellow" Style="{StaticResource StrokeOptionRadioStyle}" Checked="StrokeColorOption_Checked">
+                        <Ellipse Width="14" Height="14" Fill="Yellow" Stroke="#99000000" StrokeThickness="1"/>
+                    </RadioButton>
+                    <RadioButton x:Name="ColorRedButton" GroupName="StrokeColor" Tag="Red" Style="{StaticResource StrokeOptionRadioStyle}" Checked="StrokeColorOption_Checked">
+                        <Ellipse Width="14" Height="14" Fill="Red" Stroke="#99000000" StrokeThickness="1"/>
+                    </RadioButton>
+                    <RadioButton x:Name="ColorBlackButton" GroupName="StrokeColor" Tag="Black" Style="{StaticResource StrokeOptionRadioStyle}" Checked="StrokeColorOption_Checked" Margin="0,0,0,0">
+                        <Ellipse Width="14" Height="14" Fill="Black" Stroke="#99FFFFFF" StrokeThickness="1"/>
+                    </RadioButton>
+                </WrapPanel>
+                <TextBlock Text="SIZE" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,3"/>
+                <WrapPanel>
+                    <RadioButton x:Name="Size1Button" GroupName="StrokeSize" Tag="1" Style="{StaticResource StrokeOptionRadioStyle}" Checked="StrokeSizeOption_Checked">
+                        <Rectangle Width="14" Height="1" Fill="{DynamicResource TextBrush}"/>
+                    </RadioButton>
+                    <RadioButton x:Name="Size2Button" GroupName="StrokeSize" Tag="2" Style="{StaticResource StrokeOptionRadioStyle}" Checked="StrokeSizeOption_Checked">
+                        <Rectangle Width="14" Height="2" Fill="{DynamicResource TextBrush}"/>
+                    </RadioButton>
+                    <RadioButton x:Name="Size3Button" GroupName="StrokeSize" Tag="3" Style="{StaticResource StrokeOptionRadioStyle}" Checked="StrokeSizeOption_Checked">
+                        <Rectangle Width="14" Height="3" Fill="{DynamicResource TextBrush}"/>
+                    </RadioButton>
+                    <RadioButton x:Name="Size4Button" GroupName="StrokeSize" Tag="4" Style="{StaticResource StrokeOptionRadioStyle}" Checked="StrokeSizeOption_Checked">
+                        <Rectangle Width="14" Height="4" Fill="{DynamicResource TextBrush}"/>
+                    </RadioButton>
+                    <RadioButton x:Name="Size6Button" GroupName="StrokeSize" Tag="6" Style="{StaticResource StrokeOptionRadioStyle}" Checked="StrokeSizeOption_Checked">
+                        <Rectangle Width="14" Height="6" Fill="{DynamicResource TextBrush}"/>
+                    </RadioButton>
+                    <RadioButton x:Name="Size8Button" GroupName="StrokeSize" Tag="8" Style="{StaticResource StrokeOptionRadioStyle}" Checked="StrokeSizeOption_Checked" Margin="0,0,0,0">
+                        <Rectangle Width="14" Height="8" Fill="{DynamicResource TextBrush}"/>
+                    </RadioButton>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1"
+                Grid.Column="1"
+                x:Name="TextOptionsPanel"
+                Visibility="Collapsed"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="0,18,40,0"
+                Padding="12,10"
+                CornerRadius="12"
+                Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource PanelStrokeBrush}"
+                BorderThickness="1"
+                Panel.ZIndex="5">
+            <StackPanel Width="220">
+                <TextBlock Text="TEXT"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextBrush}"
+                           Margin="0,0,0,8"/>
+
+                <TextBlock Text="FONT" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,3"/>
+                <ComboBox x:Name="TextFontFamilyComboBox"
+                          Style="{StaticResource ToolComboBoxStyle}"
+                          Margin="0,0,0,8"
+                          MinWidth="180"
+                          IsEditable="True"
+                          TextSearch.TextPath="Name"
+                          IsTextSearchEnabled="False"
+                          StaysOpenOnEdit="True"
+                          ToolTip="Search and pick any installed system font"
+                          SelectionChanged="TextFontFamilyComboBox_OnSelectionChanged">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}"
+                                       FontFamily="{Binding FontFamily}"
+                                       FontSize="14"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <TextBlock Text="COLOR" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,3"/>
+                <WrapPanel Margin="0,0,0,8">
+                    <RadioButton x:Name="TextColorWhiteButton" GroupName="TextColor" Tag="White" Style="{StaticResource StrokeOptionRadioStyle}" Checked="TextColorOption_Checked">
+                        <Ellipse Width="14" Height="14" Fill="White" Stroke="#99000000" StrokeThickness="1"/>
+                    </RadioButton>
+                    <RadioButton x:Name="TextColorAquaButton" GroupName="TextColor" Tag="Aqua" Style="{StaticResource StrokeOptionRadioStyle}" Checked="TextColorOption_Checked">
+                        <Ellipse Width="14" Height="14" Fill="Aqua" Stroke="#99000000" StrokeThickness="1"/>
+                    </RadioButton>
+                    <RadioButton x:Name="TextColorYellowButton" GroupName="TextColor" Tag="Yellow" Style="{StaticResource StrokeOptionRadioStyle}" Checked="TextColorOption_Checked">
+                        <Ellipse Width="14" Height="14" Fill="Yellow" Stroke="#99000000" StrokeThickness="1"/>
+                    </RadioButton>
+                    <RadioButton x:Name="TextColorRedButton" GroupName="TextColor" Tag="Red" Style="{StaticResource StrokeOptionRadioStyle}" Checked="TextColorOption_Checked">
+                        <Ellipse Width="14" Height="14" Fill="Red" Stroke="#99000000" StrokeThickness="1"/>
+                    </RadioButton>
+                    <RadioButton x:Name="TextColorBlackButton" GroupName="TextColor" Tag="Black" Style="{StaticResource StrokeOptionRadioStyle}" Checked="TextColorOption_Checked" Margin="0,0,0,0">
+                        <Ellipse Width="14" Height="14" Fill="Black" Stroke="#99FFFFFF" StrokeThickness="1"/>
+                    </RadioButton>
+                </WrapPanel>
+
+                <TextBlock Text="SIZE" FontSize="10" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,3"/>
+                <DockPanel>
+                    <TextBox x:Name="TextSizeTextBox"
+                             Width="92"
+                             Height="32"
+                             Background="{DynamicResource TextBoxBackgroundBrush}"
+                             Foreground="{DynamicResource TextBrush}"
+                             BorderBrush="{DynamicResource TextBoxBorderBrush}"
+                             BorderThickness="1.2"
+                             VerticalContentAlignment="Center"
+                             HorizontalContentAlignment="Center"
+                             Padding="6,0"
+                             TextChanged="TextSizeTextBox_OnTextChanged"
+                             PreviewTextInput="TextSizeTextBox_OnPreviewTextInput"
+                             PreviewKeyDown="TextSizeTextBox_OnPreviewKeyDown"
+                             LostFocus="TextSizeTextBox_OnLostFocus"/>
+                    <TextBlock Text="px"
+                               Margin="8,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               FontSize="11"/>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2" Grid.Column="1" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0"
+                       x:Name="CropStatusText"
+                       Text="Tip: drag to pan, mouse wheel to zoom."
+                       Foreground="{DynamicResource MutedTextBrush}"
+                       VerticalAlignment="Center"/>
+
+                <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" ItemHeight="38">
+                <Button x:Name="CopyButton"
+                        Content="Copy"
+                        Width="100"
+                        Margin="0,0,8,0"
+                        Style="{StaticResource SecondaryActionButtonStyle}"
+                        Click="CopyButton_OnClick" />
+                <Button x:Name="SaveButton"
+                        Content="Save"
+                        Width="100"
+                        Margin="0,0,8,0"
+                        Style="{StaticResource AccentActionButtonStyle}"
+                        Click="SaveButton_OnClick" />
+                <Button x:Name="OpenFolderButton"
+                        Content="Open Folder"
+                        Width="126"
+                        Margin="0,0,8,0"
+                        Style="{StaticResource SecondaryActionButtonStyle}"
+                        Click="OpenFolderButton_OnClick"/>
+                <Button Content="Close"
+                        Width="96"
+                        Style="{StaticResource SecondaryActionButtonStyle}"
+                        Click="CloseButton_OnClick" />
+                </WrapPanel>
+        </Grid>
+    </Grid>
+</Window>
+

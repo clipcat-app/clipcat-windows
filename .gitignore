@@ -1,0 +1,16 @@
+# Build outputs
+bin/
+obj/
+**/bin/
+**/obj/
+artifacts/
+
+# Visual Studio / IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Misc
+*.log
+.DS_Store
