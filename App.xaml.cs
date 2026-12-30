@@ -384,9 +384,16 @@ public partial class App : System.Windows.Application
 		}
 	}
 
+	private ImagePreviewWindow? _singlePreview;
+
 	private void ShowPreviewWindow(BitmapSource bitmap, byte[] imageBytes)
 	{
 		var imageExtension = DetectImageExtension(imageBytes);
+		if (_settings.ReusePreviewWindow && _singlePreview is not null)
+		{
+			_singlePreview.ReceivePhoto(bitmap, imageBytes.LongLength, imageExtension, _settings.SaveFolderPath);
+			return;
+		}
 		var preview = new ImagePreviewWindow(
 			bitmap,
 			editedBitmap =>
@@ -402,6 +409,11 @@ public partial class App : System.Windows.Application
 			_settings.SaveFolderPath,
 			imageBytes.LongLength,
 			imageExtension);
+		if (_settings.ReusePreviewWindow)
+		{
+			_singlePreview = preview;
+			preview.Closed += (_, _) => _singlePreview = null;
+		}
 		preview.Show();
 		preview.Activate();
 	}

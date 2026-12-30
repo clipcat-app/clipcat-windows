@@ -706,6 +706,10 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
+            <Button x:Name="ShowLatestButton" Grid.Column="0" Visibility="Collapsed"
+                    Content="Discard edits &amp; show latest" Margin="0,0,8,0" Padding="4,0"
+                    ToolTip="A new photo is waiting. Save to keep your edits and show the latest photo."
+                    Style="{StaticResource SecondaryActionButtonStyle}" Click="ShowLatestButton_OnClick"/>
             <TextBlock Grid.Column="0"
                        x:Name="CropStatusText"
                        Text="Tip: drag to pan, mouse wheel to zoom."

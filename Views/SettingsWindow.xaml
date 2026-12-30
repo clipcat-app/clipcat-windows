@@ -261,7 +261,13 @@
                         <TextBlock Text="ON IMAGE RECEIVED" Style="{StaticResource SectionHeaderStyle}"/>
                         <CheckBox x:Name="CopyToClipboardCheck" Content="Copy to clipboard" Style="{StaticResource DarkCheckBoxStyle}"/>
                         <CheckBox x:Name="SaveToFolderCheck" Content="Save to folder" Style="{StaticResource DarkCheckBoxStyle}"/>
-                        <CheckBox x:Name="ShowPreviewCheck" Content="Show preview window" Style="{StaticResource DarkCheckBoxStyle}" Margin="0,0,0,2"/>
+                        <TextBlock Text="IMAGE PREVIEW" Style="{StaticResource SectionHeaderStyle}" Margin="0,12,0,6"/>
+                        <UniformGrid Columns="3">
+                            <RadioButton x:Name="PreviewOff" GroupName="Preview" Content="Disabled" Style="{StaticResource ThemeRadioButtonStyle}"/>
+                            <RadioButton x:Name="PreviewSingle" GroupName="Preview" Content="Single window" Style="{StaticResource ThemeRadioButtonStyle}"/>
+                            <RadioButton x:Name="PreviewMultiple" GroupName="Preview" Content="Multiple windows" Style="{StaticResource ThemeRadioButtonStyle}"/>
+                        </UniformGrid>
+                        <TextBlock Text="Single window updates the same preview with the latest photo." Style="{StaticResource HintTextStyle}" Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
 
@@ -303,7 +309,7 @@
                     </StackPanel>
                 </Border>
 
-                <TextBlock Text="Any combination is allowed. If no checkbox is selected, received images are ignored."
+                <TextBlock Text="Preview works independently of clipboard and folder actions."
                            Style="{StaticResource HintTextStyle}"
                            Margin="2,0,2,8"/>
             </StackPanel>

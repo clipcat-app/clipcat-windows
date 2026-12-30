@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <StartupObject>Program</StartupObject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="../../Assets/*.ico" Link="Assets/%(Filename)%(Extension)" />
+    <Page Include="../../Themes/*.xaml" Link="Themes/%(Filename)%(Extension)" />
+    <ApplicationDefinition Include="../../App.xaml" Link="App.xaml" />
+    <Page Include="../../Views/*.xaml" Link="Views/%(Filename)%(Extension)" />
+    <Compile Include="../../App.xaml.cs;../../Views/*.cs;../../Services/*.cs;../../Models/*.cs" />
+    <PackageReference Include="CommunityToolkit.WinUI.Notifications" Version="7.1.2" />
+    <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
+    <PackageReference Include="QRCoder" Version="1.8.0" />
+  </ItemGroup>
+</Project>

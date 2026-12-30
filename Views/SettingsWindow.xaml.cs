@@ -25,7 +25,9 @@ public partial class SettingsWindow : Window
         PortTextBox.Text = NormalizePort(currentSettings.Port).ToString(CultureInfo.InvariantCulture);
         CopyToClipboardCheck.IsChecked = currentSettings.CopyToClipboard;
         SaveToFolderCheck.IsChecked = currentSettings.SaveToFolder;
-        ShowPreviewCheck.IsChecked = currentSettings.ShowPreview;
+        PreviewOff.IsChecked = !currentSettings.ShowPreview;
+        PreviewSingle.IsChecked = currentSettings.ShowPreview && currentSettings.ReusePreviewWindow;
+        PreviewMultiple.IsChecked = currentSettings.ShowPreview && !currentSettings.ReusePreviewWindow;
         AutoStartWithWindowsCheck.IsChecked = currentSettings.AutoStartWithWindows;
 
         var defaultFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Clipcat");
@@ -36,6 +38,7 @@ public partial class SettingsWindow : Window
             CopyToClipboard = currentSettings.CopyToClipboard,
             SaveToFolder = currentSettings.SaveToFolder,
             ShowPreview = currentSettings.ShowPreview,
+            ReusePreviewWindow = currentSettings.ReusePreviewWindow,
             AutoStartWithWindows = currentSettings.AutoStartWithWindows,
             Port = NormalizePort(currentSettings.Port),
             SaveFolderPath = SaveFolderText.Text,
@@ -103,7 +106,8 @@ public partial class SettingsWindow : Window
         {
             CopyToClipboard = CopyToClipboardCheck.IsChecked == true,
             SaveToFolder = SaveToFolderCheck.IsChecked == true,
-            ShowPreview = ShowPreviewCheck.IsChecked == true,
+            ShowPreview = PreviewOff.IsChecked != true,
+            ReusePreviewWindow = PreviewSingle.IsChecked == true,
             AutoStartWithWindows = AutoStartWithWindowsCheck.IsChecked == true,
             Port = port,
             SaveFolderPath = SaveFolderText.Text?.Trim(),

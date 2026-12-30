@@ -19,10 +19,12 @@ public partial class ImagePreviewWindow : Window
 {
     private readonly Action<BitmapSource> _onCopy;
     private readonly Action<BitmapSource> _onSave;
-    private readonly string _saveFolderPath;
-    private readonly long _originalImageSizeBytes;
-    private readonly string _originalImageExtension;
-    private readonly BitmapSource _originalImage;
+    private string _saveFolderPath;
+    private long _originalImageSizeBytes;
+    private string _originalImageExtension;
+    private BitmapSource _originalImage;
+    private sealed record IncomingPhoto(BitmapSource Bitmap, long Size, string Extension, string? Folder);
+    private IncomingPhoto? _waiting;
     private BitmapSource _orientedImage;
     private BitmapSource _previewImage;
 
@@ -190,6 +192,56 @@ public partial class ImagePreviewWindow : Window
         Loaded += OnLoaded;
         PreviewKeyDown += ImagePreviewWindow_OnPreviewKeyDown;
         PreviewMouseDown += ImagePreviewWindow_OnPreviewMouseDown;
+    }
+
+    internal void ReceivePhoto(BitmapSource bitmap, long size, string extension, string? folder)
+    {
+        // Keep only the newest arrival while the current edit is protected.
+        _waiting = new IncomingPhoto(bitmap, size, extension, folder);
+        if (_rotationDegrees != 0 || _flipHorizontal || _flipVertical ||
+            _appliedCropSelection.HasValue || _draftCropSelection.HasValue || _isCropDragging ||
+            _inlineTextEditor != null || _isAnnotationDrawing || _isTextLabelDragging || _isThumbResizing ||
+            _annotationStrokes.Count + _annotationArrows.Count + _annotationLabels.Count + _annotationRectangles.Count > 0 ||
+            _undoStack.Count > 0 || _redoStack.Count > 0)
+        {
+            CropStatusText.Visibility = Visibility.Collapsed;
+            ShowLatestButton.Visibility = Visibility.Visible;
+            SaveButton.Content = "Save & next";
+            return;
+        }
+        ShowLatest();
+    }
+
+    private void ShowLatestButton_OnClick(object sender, RoutedEventArgs e) => ShowLatest();
+
+    private void ShowLatest()
+    {
+        if (_waiting is not { } photo) return;
+        _waiting = null;
+        ShowLatestButton.Visibility = Visibility.Collapsed;
+        CropStatusText.Visibility = Visibility.Visible;
+        SaveButton.Content = "Save";
+        EndInlineTextEdit(commit: false);
+        _isPanning = _isRightMousePanning = _isCropMode = _isThumbResizing = false;
+        ResetCropSelections();
+        SetActiveTool(EditorToolMode.None);
+        _annotationStrokes.Clear();
+        _annotationRectangles.Clear();
+        _annotationArrows.Clear();
+        _annotationLabels.Clear();
+        _undoStack.Clear();
+        _redoStack.Clear();
+        UpdateHistoryButtons();
+        _rotationDegrees = 0;
+        _flipHorizontal = _flipVertical = false;
+        _originalImage = photo.Bitmap;
+        _originalImageSizeBytes = photo.Size;
+        _originalImageExtension = photo.Extension;
+        _saveFolderPath = ResolveSaveFolderPath(photo.Folder);
+        UpdateOrientedImage(resetView: true);
+        UpdateImageExtensionText();
+        UpdateImageSizeText();
+        UpdateCropModeUI();
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -769,7 +821,21 @@ public partial class ImagePreviewWindow : Window
 
     private void SaveButton_OnClick(object sender, RoutedEventArgs e)
     {
-        _onSave(BuildOutputBitmap());
+        try
+        {
+            if (_waiting is not null)
+            {
+                EndInlineTextEdit(commit: true);
+                if (_isCropMode && _draftCropSelection.HasValue)
+                    ConfirmCropButton_OnClick(sender, e);
+            }
+            _onSave(BuildOutputBitmap());
+            ShowLatest();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            System.Windows.MessageBox.Show(this, ex.Message, "Could not save photo", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void OpenFolderButton_OnClick(object sender, RoutedEventArgs e)

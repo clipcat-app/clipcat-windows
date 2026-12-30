@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="tests\**\*.cs" />
     <Resource Include="Assets\clipcat.ico" />
     <Resource Include="Assets\clipcat-tray.ico" />
   </ItemGroup>
