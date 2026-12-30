@@ -133,6 +133,8 @@ public partial class SettingsWindow : Window
         return port is >= 1 and <= 65535 ? port : 8080;
     }
 
+    public void UpdateEndpoint(string endpoint) => EndpointValue.Text = BuildEndpointPrefix(endpoint);
+
     private static string BuildEndpointPrefix(string endpoint)
     {
         if (string.IsNullOrWhiteSpace(endpoint))

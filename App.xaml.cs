@@ -29,7 +29,10 @@ public partial class App : System.Windows.Application
 	private AppSettings _settings = new();
 	private string _localIp = "127.0.0.1";
 	private int _activePort;
+	private int _requestedPort;
+	private bool _networkErrorReported;
 	private DateTime _lastServerErrorShownUtc = DateTime.MinValue;
+	private readonly System.Windows.Threading.DispatcherTimer _networkTimer = new() { Interval = TimeSpan.FromSeconds(5) };
 	private Mutex? _singleInstanceMutex;
 	private PairingWindow? _pairingWindow;
 	private SettingsWindow? _settingsWindow;
@@ -59,13 +62,14 @@ public partial class App : System.Windows.Application
 			_toastService.ShowError(startupErrorMessage);
 		}
 
-		StartServer(GetConfiguredPort(_settings.Port));
-
-		_toastService.ShowInfo($"Listening on {_localIp}:{_activePort}");
+		_networkTimer.Tick += async (_, _) => await RefreshNetworkAsync();
+		_networkTimer.Start();
+		_ = RefreshNetworkAsync();
 	}
 
 	protected override async void OnExit(ExitEventArgs e)
 	{
+		_networkTimer.Stop();
 		if (_server is not null)
 		{
 			await _server.DisposeAsync();
@@ -175,7 +179,7 @@ public partial class App : System.Windows.Application
 
 			if (GetConfiguredPort(previousPort) != GetConfiguredPort(_settings.Port))
 			{
-				await RestartServerAsync(_settings.Port);
+				await RefreshNetworkAsync();
 			}
 
 			_toastService?.ShowInfo("Settings saved");
@@ -195,28 +199,48 @@ public partial class App : System.Windows.Application
 		window.Activate();
 	}
 
-	private void StartServer(int requestedPort)
+	private async Task RefreshNetworkAsync()
 	{
-		_server = new TcpImageServer(
-			_key ?? throw new InvalidOperationException("Pairing key has not been initialized."),
-			OnImageBytesReceived,
-			_ => { },
-			ex => Dispatcher.Invoke(() => HandleServerError(ex)));
-
-		_server.Start(requestedPort);
-		_localIp = _server.BoundAddress.ToString();
-		_activePort = _server.BoundPort;
-	}
-
-	private async Task RestartServerAsync(int requestedPort)
-	{
-		if (_server is not null)
+		var previous = _server;
+		var requestedPort = GetConfiguredPort(_settings.Port);
+		try
 		{
-			await _server.DisposeAsync();
+			var address = NetworkHelpers.GetActiveLocalIPv4();
+			if (previous is not null && address.Equals(previous.BoundAddress) &&
+				(requestedPort == _requestedPort || requestedPort == previous.BoundPort))
+			{
+				_requestedPort = requestedPort;
+				_networkErrorReported = false;
+				return;
+			}
+
+			// Bind before retiring the previous listener. An adapter may vanish mid-refresh.
+			var server = new TcpImageServer(
+				_key ?? throw new InvalidOperationException("Pairing key has not been initialized."),
+				OnImageBytesReceived,
+				_ => { },
+				ex => Dispatcher.Invoke(() => HandleServerError(ex)));
+			server.Start(requestedPort, address);
+			_server = server;
+			_requestedPort = requestedPort;
+			_networkErrorReported = false;
+		}
+		catch (Exception ex) when (ex is System.Net.NetworkInformation.NetworkInformationException or System.Net.Sockets.SocketException)
+		{
+			if (!_networkErrorReported) HandleServerError(ex);
+			_networkErrorReported = true;
+			return;
 		}
 
-		StartServer(requestedPort);
+		_localIp = _server.BoundAddress.ToString();
+		_activePort = _server.BoundPort;
+		_settingsWindow?.UpdateEndpoint($"{_localIp}:{_activePort}");
+		if (_pairingWindow is not null && _key is not null)
+		{
+			_pairingWindow.UpdateQr(QrPairingService.CreateQr(_localIp, _activePort, _key).Qr);
+		}
 		_toastService?.ShowInfo($"Listening on {_localIp}:{_activePort}");
+		if (previous is not null) await previous.DisposeAsync();
 	}
 
 	private static int GetConfiguredPort(int configuredPort)

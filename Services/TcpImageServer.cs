@@ -27,9 +27,11 @@ public sealed class TcpImageServer : IAsyncDisposable
         _onError = onError;
     }
 
-    public void Start(int startPort)
+    public void Start(int startPort) => Start(startPort, NetworkHelpers.GetActiveLocalIPv4());
+
+    internal void Start(int startPort, IPAddress address)
     {
-        BoundAddress = NetworkHelpers.GetActiveLocalIPv4();
+        BoundAddress = address;
         BoundPort = NetworkHelpers.BindWithPortFallback(BoundAddress, startPort, out var listener);
         _listener = listener;
         _cts = new CancellationTokenSource();

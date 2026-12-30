@@ -18,4 +18,9 @@ public partial class PairingWindow : Window
     {
         Close();
     }
+
+    public void UpdateQr(BitmapSource qrBitmapSource)
+    {
+        QrImage.Source = qrBitmapSource;
+    }
 }
